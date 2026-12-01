@@ -1453,8 +1453,8 @@
 			id: 'library'
 		});
 
-		this.addCounter($library, false, 40, 'library-top-counter');
-		this.addCounter($library, false);
+		this.addCounter($library, false, 40, 'top-counter');
+		this.addCounter($library, false, 0, 'bottom-counter');
 
 		$('#content').append($library);
 	};
@@ -1670,7 +1670,8 @@
 
 	MTG.createCard = function(card, id) {
 		const side = this.getDefaultCardSide(card);
-		let $card = $('<div>', {
+
+		return $('<div>', {
 			id: id,
 			class: 'card',
 			css: {
@@ -1684,15 +1685,13 @@
 				oracle_id: card.oracle_id
 			}
 		});
-
-		return $card;
 	};
 
 	MTG.addCardControl = function($card, buttonClass) {
 		$card.append($('<button>', { class: buttonClass }));
 	};
 
-	MTG.addCounter = function($card, hidden, initialCount = 0, counterClass = '') {
+	MTG.addCounter = function($card, hidden, initialCount = 0, counterClass = 'bottom-counter') {
 		const counter = new Counter(initialCount, counterClass);
 		$card.append(counter.$element);
 
@@ -1726,7 +1725,7 @@
 		let manaCounter = this.getCard(landId);
 		let $manaCounter = this.createCard(manaCounter, landType);
 		$manaCounter.removeClass('card').addClass('mana-counter');
-		this.addCounter($manaCounter, false);
+		this.addCounter($manaCounter, false, 0, 'top-counter');
 
 		return $manaCounter;
 	};
