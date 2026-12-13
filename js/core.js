@@ -38,7 +38,10 @@
 			library: [],
 			hand: [],
 			graveyard: [],
+			exile: [],
 		},
+
+		activePlayZone: 'graveyard',
 
 		turn: 1,
 		mode: null,

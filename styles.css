@@ -292,7 +292,7 @@ ul {
 	clear: both;
 }
 
-#graveyard  {
+#zone-view {
 	min-height: 105px;
 	outline: 1px solid black;
 	margin-top: 10px;
@@ -302,12 +302,49 @@ ul {
 	clear: left;
 }
 
+#graveyard,
+#exile,
 #token-box {
+	min-height: 105px;
+	width: 100%;
+}
+
+#zone-selectors {
 	min-height: 105px;
 	outline: 1px solid black;
 	margin-top: 10px;
 	margin-bottom: 10px;
 	float: left;
+}
+
+.zone-selector {
+	width: 75px;
+	height: 105px;
+	float: left;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background-image: url('assets/back.jpeg');
+	background-size: cover;
+	cursor: pointer;
+}
+
+.zone-selector p {
+	margin: 0;
+	color: #FFFFFF;
+	font-size: 60px;
+	text-shadow: 0 0 6px #000000;
+	user-select: none;
+}
+
+.zone-selector.active {
+	outline: 5px lightgreen solid;
+	outline-offset: -5px;
+}
+
+.zone-selector.zone-selector-hover {
+	outline: 5px gold solid;
+	outline-offset: -5px;
 }
 
 #command-zone {

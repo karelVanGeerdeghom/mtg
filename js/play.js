@@ -1,14 +1,68 @@
 (function($, MTG) {
-	const sortablePlayZones = ['hand', 'graveyard'];
+	const sortablePlayZones = ['hand', 'graveyard', 'exile'];
+
+	const zoneSelectors = [
+		{ zone: 'graveyard', initial: 'G', title: 'Graveyard', accept: '.hand-card, .battlefield-card, .exile-card' },
+		{ zone: 'exile', initial: 'E', title: 'Exile', accept: '.hand-card, .battlefield-card, .graveyard-card' },
+		{ zone: 'tokens', initial: 'T', title: 'Tokens' }
+	];
+
+	const zoneViewIds = {
+		graveyard: 'graveyard',
+		exile: 'exile',
+		tokens: 'token-box'
+	};
 
 	MTG.createCardPlay = function() {
 		this.createLibraryBrowser();
-		this.createSortablePlayZone('hand', '.graveyard-card, .battlefield-card');
-		this.createSortablePlayZone('graveyard', '.hand-card, .battlefield-card');
-		$('#content').append($('<div>', { id: 'token-box' }));
+		this.createSortablePlayZone('hand', '.graveyard-card, .exile-card, .battlefield-card');
+		$('#content').append($('<div>', { id: 'zone-view' }));
+		this.createSortablePlayZone('graveyard', '.hand-card, .battlefield-card', '#zone-view');
+		this.createSortablePlayZone('exile', '.hand-card, .battlefield-card', '#zone-view');
+		$('#zone-view').append($('<div>', { id: 'token-box' }));
+		this.createZoneSelectors();
 		$('#content').append($('<div>', { id: 'command-zone' }));
 		this.createLibrary();
 		this.createBattlefield();
+		this.showPlayZone(this.activePlayZone);
+	};
+
+	MTG.createZoneSelectors = function() {
+		const $selectors = $('<div>', { id: 'zone-selectors' });
+		$('#content').append($selectors);
+
+		for (const selector of zoneSelectors) {
+			const $selector = $('<div>', {
+				class: 'zone-selector',
+				title: selector.title,
+				data: { zone: selector.zone }
+			}).append($('<p>', { text: selector.initial }));
+
+			if (selector.accept) {
+				$selector.droppable({
+					accept: selector.accept,
+					tolerance: 'pointer',
+					hoverClass: 'zone-selector-hover',
+					drop: (event, ui) => {
+						this.moveCardToZone(ui.draggable, selector.zone);
+					}
+				});
+			}
+
+			$selectors.append($selector);
+		}
+	};
+
+	MTG.showPlayZone = function(zone) {
+		this.activePlayZone = zone;
+
+		for (const [key, id] of Object.entries(zoneViewIds)) {
+			$('#' + id).toggle(key === zone);
+		}
+
+		$('.zone-selector').each(function() {
+			$(this).toggleClass('active', $(this).data('zone') === zone);
+		});
 	};
 
 	MTG.createLibraryBrowser = function() {
@@ -28,26 +82,31 @@
 		$libraryList.append($ul);
 	};
 
-	MTG.createSortablePlayZone = function(zone, acceptedCards) {
+	MTG.createSortablePlayZone = function(zone, acceptedCards, parentSelector = '#content') {
 		const $zone = $('<div>', { id: zone });
-		$('#content').append($zone);
+		$(parentSelector).append($zone);
 
 		$zone.droppable({
 			accept: acceptedCards,
 			drop: (event, ui) => {
-				const $card = ui.draggable;
-				this.zoneIds[zone].push($card.data('card').oracle_id);
-				this.removeFromSortablePlayZone($card);
-				$card.remove();
-				this.refreshSortableZone(zone);
+				this.moveCardToZone(ui.draggable, zone);
 			}
 		});
 
 		this.bindZoneSorting($zone, zone, () => this.refreshSortableZone(zone));
 	};
 
+	MTG.moveCardToZone = function($card, zone) {
+		this.zoneIds[zone].push($card.data('card').oracle_id);
+		this.removeFromSortablePlayZone($card);
+		$card.remove();
+		this.refreshSortableZone(zone);
+	};
+
 	MTG.bindZoneSorting = function($zone, zone, refresh) {
 		$zone.sortable({
+			// Prevent sortables from triggering droppables (e.g. adjacent zone selectors) when a card leaves the zone.
+			dropBehaviour: true,
 			stop: () => {
 				this.zoneIds[zone] = this.getZoneCardIds($zone);
 				refresh.call(this);
@@ -175,6 +234,7 @@
 		this.drawCards(7);
 		this.refreshLibrary();
 		this.refreshSortableZone('hand');
+		this.showPlayZone('graveyard');
 	};
 
 	MTG.getStartingLibraryIds = function() {
@@ -185,6 +245,7 @@
 		this.zoneIds.library = this.getStartingLibraryIds();
 		this.zoneIds.hand = [];
 		this.zoneIds.graveyard = [];
+		this.zoneIds.exile = [];
 		this.turn = 1;
 	};
 
@@ -193,6 +254,7 @@
 		$('#library-list ul').empty();
 		$('#hand').empty();
 		$('#graveyard').empty();
+		$('#exile').empty();
 		$('#token-box').empty();
 		$('#command-zone').empty();
 		$('.counter').each(function() {

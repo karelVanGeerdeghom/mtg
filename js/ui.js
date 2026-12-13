@@ -1,5 +1,6 @@
 (function($, MTG) {
 	MTG.setPlayZoneWidths = function() {
+		const zoneSelectorCount = $('#zone-selectors').children().length;
 		$('#hand, #battlefield').css({
 			width: this.columnCount * this.cardWidth
 		});
@@ -9,11 +10,11 @@
 		$('#library-list').css({
 			width: this.libraryListColumnCount * this.cardWidth
 		});
-		$('#graveyard').css({
-			width: (this.columnCount - this.tokenIds.length - this.commandZoneIds.length - 1) * this.cardWidth
+		$('#zone-view').css({
+			width: (this.columnCount - this.commandZoneIds.length - zoneSelectorCount - 1) * this.cardWidth
 		});
-		$('#token-box').css({
-			width: this.tokenIds.length * this.cardWidth
+		$('#zone-selectors').css({
+			width: zoneSelectorCount * this.cardWidth
 		});
 		$('#command-zone').css({
 			width: this.commandZoneIds.length * this.cardWidth
@@ -386,6 +387,10 @@
 
 		$('#toggle').on('click', () => {
 			$('#library-dialog').dialog('open');
+		});
+
+		$(document).on('click', '.zone-selector', function() {
+			MTG.showPlayZone($(this).data('zone'));
 		});
 	};
 
