@@ -1,4 +1,12 @@
 (function($, MTG) {
+	// Constants
+
+	// Display order of card types in the card tree and statistics (Token is handled separately).
+	MTG.cardTypeOrder = [
+		'Aura', 'Enchantment', 'EnchantmentCreature', 'Equipment', 'Artifact', 'ArtifactCreature',
+		'Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Land', 'BasicLand',
+	];
+
 	const cardTypeRules = [
 		['Token', 'Token'],
 		['Land', 'Enchantment Land'],
@@ -20,21 +28,79 @@
 		['Land', 'Land'],
 	];
 
+	// Card data
+
 	MTG.getOracleData = function() {
-		return this.cardData.slice();
+		return MTG.cardData.slice();
 	};
 
 	MTG.getDeckData = function() {
-		return this.commandZoneIds.concat(this.deckIds).map(id => this.getCard(id));
+		return MTG.commandZoneIds.concat(MTG.deckIds).map(id => MTG.getCard(id));
 	};
 
 	MTG.getTokenData = function() {
-		const sortKey = card => card.name.toLowerCase() + '-' + card.oracle_id;
-		return this.cardData.filter(card => this.tokenIds.includes(card.oracle_id)).sort((a, b) => {
-			const keyA = sortKey(a);
-			const keyB = sortKey(b);
-			return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
-		});
+		return MTG.cardData.filter(card => MTG.tokenIds.includes(card.oracle_id)).sort(MTG.compareByName);
+	};
+
+	MTG.getCard = function(cardId) {
+		return MTG.cardDataById.get(cardId);
+	};
+
+	MTG.getCardName = function(cardId) {
+		return MTG.getCard(cardId).name;
+	};
+
+	// Card types
+
+	MTG.getFrontTypeLine = function(card) {
+		return Object.hasOwn(card, 'type_line') ? card.type_line.split('//')[0] : null;
+	};
+
+	MTG.getFrontFaceCardType = function(card) {
+		const cardTypeLine = MTG.getFrontTypeLine(card);
+		if (cardTypeLine === null) {
+			return null;
+		}
+		for (const [type, ...terms] of cardTypeRules) {
+			if (terms.every(term => cardTypeLine.includes(term))) {
+				return type;
+			}
+		}
+		return null;
+	};
+
+	MTG.getCardTypeIncludingLandFaces = function(card) {
+		const frontTypeLine = MTG.getFrontTypeLine(card);
+		if (frontTypeLine === null) {
+		   return null;
+		}
+
+		const faces = card.layout === 'modal_dfc' ? card.type_line.split('//') : [frontTypeLine];
+		for (const face of faces) {
+		   const types = face.split('\u2014')[0];
+		   if (/\bLand\b/.test(types)) {
+			  return /\bBasic\b/.test(types) ? 'BasicLand' : 'Land';
+		   }
+		}
+
+		return MTG.getFrontFaceCardType(card);
+	};
+
+	MTG.isLandType = function(cardType) {
+		return cardType === 'Land' || cardType === 'BasicLand';
+	};
+
+	MTG.compareText = function(a, b) {
+		return a.localeCompare(b, undefined, { sensitivity: 'base' });
+	};
+
+	MTG.compareByName = function(a, b) {
+		return MTG.compareText(a.name, b.name) || MTG.compareText(a.oracle_id ?? '', b.oracle_id ?? '');
+	};
+
+	MTG.isLegendary = function(card) {
+		const cardTypeLine = MTG.getFrontTypeLine(card);
+		return cardTypeLine !== null && cardTypeLine.indexOf('Legendary') > -1;
 	};
 
 	MTG.getDefaultCardSide = function(card) {
@@ -47,14 +113,28 @@
 		return 'front';
 	};
 
+	// Card images
+
+	MTG.getSmallImage = function(card, side) {
+		const image = card.images[side].small;
+		return image === 'back.jpeg' ? 'assets/back.jpeg' : image;
+	};
+
+	MTG.getNormalImage = function(card, side) {
+		const image = card.images[side].normal;
+		return image === 'back.jpeg' ? 'assets/back.jpeg' : image;
+	};
+
+	// Card elements
+
 	MTG.createCard = function(card, id) {
-		const side = this.getDefaultCardSide(card);
+		const side = MTG.getDefaultCardSide(card);
 
 		return $('<div>', {
 			id: id,
 			class: 'card',
 			css: {
-				backgroundImage: 'url(' + this.getSmallImage(card, side) + ')'
+				backgroundImage: 'url(' + MTG.getSmallImage(card, side) + ')'
 			},
 			data: {
 				card: card,
@@ -70,67 +150,42 @@
 		$card.append($('<button>', { class: buttonClass }));
 	};
 
-	MTG.findCardData = function(cardId) {
-		return this.cardDataById.get(cardId);
-	};
+	MTG.renderSortableCards = function(zoneSelector, cardClass, idPrefix, cardIds, extraData = {}) {
+		$('.' + cardClass).remove();
+		const $zone = $(zoneSelector);
 
-	MTG.getCard = function(cardId) {
-		return this.findCardData(cardId);
-	};
+		for (let i = 0; i < cardIds.length; i++) {
+			const $card = MTG.createCard(MTG.getCard(cardIds[i]), idPrefix + i);
 
-	MTG.getFrontTypeLine = function(card) {
-		return card.hasOwnProperty('type_line') ? card.type_line.split('//')[0] : null;
-	};
+			$card.addClass(cardClass).data({ ...extraData, zoneIndex: i });
+			$card.draggable({
+				revert: 'invalid',
+				connectToSortable: zoneSelector
+			});
 
-	MTG.getFrontFaceCardType = function(card) {
-		const cardTypeLine = this.getFrontTypeLine(card);
-		if (cardTypeLine === null) {
-			return null;
+			$zone.append($card);
 		}
-		for (const [type, ...terms] of cardTypeRules) {
-			if (terms.every(term => cardTypeLine.includes(term))) {
-				return type;
-			}
-		}
-		return null;
 	};
 
-	MTG.getCardName = function(cardId) {
-		return this.findCardData(cardId).name;
-	};
-
-	MTG.isLegendary = function(card) {
-		const cardTypeLine = this.getFrontTypeLine(card);
-		return cardTypeLine !== null && cardTypeLine.indexOf('Legendary') > -1;
-	};
-
-	MTG.getSmallImage = function(card, side) {
-		const image = card.images[side].small;
-		return image === 'back.jpeg' ? 'assets/back.jpeg' : image;
-	};
-
-	MTG.getNormalImage = function(card, side) {
-		const image = card.images[side].normal;
-		return image === 'back.jpeg' ? 'assets/back.jpeg' : image;
-	};
+	// Card preview
 
 	MTG.showCardPreview = function(card, side) {
 		const $preview = $('#preview');
 		$preview.css({
-			backgroundImage: 'url(' + this.getNormalImage(card, side) + ')'
+			backgroundImage: 'url(' + MTG.getNormalImage(card, side) + ')'
 		});
 		$preview.toggleClass('commander', !card.commander);
 		$preview.toggleClass('oathbreaker', !card.oathbreaker);
 	};
 
 	MTG.resetPreview = function() {
-		this.resetPreviewImage();
+		MTG.resetPreviewImage();
 	};
 
 	MTG.resetPreviewImage = function() {
-		const commander = this.getCard(this.commandZoneIds[0]);
+		const commander = MTG.getCard(MTG.commandZoneIds[0]);
 		if (commander) {
-			this.showCardPreview(commander, this.getDefaultCardSide(commander));
+			MTG.showCardPreview(commander, MTG.getDefaultCardSide(commander));
 			return;
 		}
 		$('#preview').removeClass('commander oathbreaker').css({

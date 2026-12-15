@@ -1,10 +1,33 @@
 (function($, MTG) {
-	MTG.createCardMeta = function() {
-		this.createDeckMeta();
-		this.createMeta();
+	// Constants
 
-		this.refreshDeckMeta();
-		this.refreshMeta();
+	const metaTypes = ['strategy', 'ramp', 'advantage', 'interaction', 'land'];
+
+	// Meta data
+
+	MTG.getCardMetaType = function(card, cardType = MTG.getFrontFaceCardType(card)) {
+		if (MTG.commandZoneIds.includes(card.oracle_id)) {
+			return 'strategy';
+		}
+		if (cardType === 'BasicLand') {
+			return 'land';
+		}
+		for (const type of metaTypes) {
+			if (MTG.meta[type].indexOf(card.oracle_id) > -1) {
+				return type;
+			}
+		}
+
+		if (MTG.isLandType(cardType)) {
+			return 'land';
+		}
+
+		return 'none';
+	};
+
+	MTG.hasMetaType = function(cardId) {
+		return metaTypes
+			.some(type => MTG.meta[type].indexOf(cardId) > -1);
 	};
 
 	MTG.getMetaJsonData = function() {
@@ -16,37 +39,79 @@
 		};
 
 		for (let metaType in meta) {
-			for (let cardId of this.meta[metaType]) {
-				meta[metaType].push(this.getCardName(cardId));
+			for (let cardId of MTG.meta[metaType]) {
+				meta[metaType].push(MTG.getCardName(cardId));
 			}
 		}
 		return meta;
 	};
 
-	MTG.createDeckMeta = function() {
-		let $deckSection = $('<div>', {
+	MTG.getMetaDropAccept = function(metaType) {
+		let classes = [
+			'.deck-card'
+		];
+		for (let type in MTG.meta) {
+			if (type !== metaType) {
+				classes.push('.' + type + '-card');
+			}
+		}
+
+		return classes.join(', ');
+	};
+
+	// Meta mutations
+
+	MTG.addMetaType = function(cardId, metaType) {
+		MTG.meta[metaType].push(cardId);
+	};
+
+	MTG.removeMetaType = function(cardId) {
+		for (let metaType in MTG.meta) {
+			const cards = MTG.meta[metaType];
+			const index = cards.indexOf(cardId);
+			if (index !== -1) {
+				cards.splice(index, 1);
+			}
+		}
+	};
+
+	// Meta view
+
+	MTG.createCardMeta = function() {
+		MTG.createDeckMeta();
+		MTG.createMeta();
+
+		MTG.refreshMetaView();
+	};
+
+	MTG.createMetaGroup = function(id) {
+		const $section = $('<div>', {
 			class: 'card-section'
 		});
-		let $deckGroup = $('<div>', {
-			id: 'deck-meta',
+		const $group = $('<div>', {
+			id: id,
 			class: 'card-group'
 		});
-		$deckSection.append($deckGroup);
-		$('#content').append($deckSection);
+		$section.append($group);
+		$('#content').append($section);
+
+		return $group;
+	};
+
+	MTG.createDeckMeta = function() {
+		const $deckGroup = MTG.createMetaGroup('deck-meta');
 
 		$deckGroup.droppable({
-			accept: Object.keys(this.meta).map(type => '.' + type + '-card').join(', '),
+			accept: Object.keys(MTG.meta).map(type => '.' + type + '-card').join(', '),
 			drop: (event, ui) => {
 				let $card = ui.draggable;
-				let cardId = $card.data('card').oracle_id;
 
 				for (let metaType in MTG.meta) {
 					if ($card.hasClass(metaType + '-card')) {
 						const index = MTG.getZoneCardIndex($card);
 						MTG.meta[metaType].splice(index, 1);
 
-						MTG.refreshDeckMeta();
-						MTG.refreshMeta();
+						MTG.refreshMetaView();
 					}
 				}
 			}
@@ -54,19 +119,11 @@
 	};
 
 	MTG.createMeta = function() {
-		for (let metaType in this.meta) {
-			let $metaTypeSection = $('<div>', {
-				class: 'card-section'
-			});
-			let $metaTypeGroup = $('<div>', {
-				id: metaType + '-meta',
-				class: 'card-group'
-			});
-			$metaTypeSection.append($metaTypeGroup);
-			$('#content').append($metaTypeSection);
+		for (let metaType in MTG.meta) {
+			const $metaTypeGroup = MTG.createMetaGroup(metaType + '-meta');
 
 			$metaTypeGroup.droppable({
-				accept: this.getMetaAccept(metaType),
+				accept: MTG.getMetaDropAccept(metaType),
 				drop: (event, ui) => {
 					let $card = ui.draggable;
 					let cardId = $card.data('card').oracle_id;
@@ -75,8 +132,7 @@
 					MTG.removeMetaType(cardId);
 					MTG.addMetaType(cardId, metaType);
 
-					MTG.refreshDeckMeta();
-					MTG.refreshMeta();
+					MTG.refreshMetaView();
 				}
 			});
 
@@ -91,16 +147,23 @@
 		}
 	};
 
+	// Meta refresh
+
+	MTG.refreshMetaView = function() {
+		MTG.refreshDeckMeta();
+		MTG.refreshMeta();
+	};
+
 	MTG.refreshDeckMeta = function() {
 		const $deckMeta = $('#deck-meta');
 		const $section = $deckMeta.parent('.card-section');
 		$section.hide();
 		$('.deck-card').remove();
 
-		for (let cardId of this.deckIds) {
-			let card = this.getCard(cardId);
-			if (this.getCardTypeIncludingLandFaces(card) !== 'BasicLand' && !this.hasMetaType(cardId)) {
-				let $card = this.createCard(card, 'deck-' + cardId);
+		for (let cardId of MTG.deckIds) {
+			let card = MTG.getCard(cardId);
+			if (MTG.getCardTypeIncludingLandFaces(card) !== 'BasicLand' && !MTG.hasMetaType(cardId)) {
+				let $card = MTG.createCard(card, 'deck-' + cardId);
 
 				$card.addClass('deck-card');
 				$card.draggable({
@@ -115,76 +178,8 @@
 	};
 
 	MTG.refreshMeta = function() {
-		for (let metaType in this.meta) {
-			$('.' + metaType + '-card').remove();
-			const containerSelector = '#' + metaType + '-meta';
-			const $container = $(containerSelector);
-
-			for (let i = 0; i < this.meta[metaType].length; i++) {
-				let cardId = this.meta[metaType][i];
-				let card = this.getCard(cardId);
-				let $card = this.createCard(card, metaType + '-' + i);
-
-				$card.addClass(metaType + '-card').data('zoneIndex', i);
-				$card.draggable({
-					revert: 'invalid',
-					connectToSortable: containerSelector
-				});
-
-				$container.append($card);
-			}
+		for (let metaType in MTG.meta) {
+			MTG.renderSortableCards('#' + metaType + '-meta', metaType + '-card', metaType + '-', MTG.meta[metaType]);
 		}
-	};
-
-	MTG.getCardMetaType = function(card, cardType = this.getFrontFaceCardType(card)) {
-		if (this.commandZoneIds.includes(card.oracle_id)) {
-			return 'strategy';
-		}
-		if (cardType === 'BasicLand') {
-			return 'land';
-		}
-		for (const type of ['strategy', 'ramp', 'advantage', 'interaction', 'land']) {
-			if (this.meta[type].indexOf(card.oracle_id) > -1) {
-				return type;
-			}
-		}
-
-		if (cardType === 'Land' || cardType === 'BasicLand') {
-			return 'land';
-		}
-
-		return 'none';
-	};
-
-	MTG.hasMetaType = function(cardId) {
-		return ['strategy', 'ramp', 'advantage', 'interaction', 'land']
-			.some(type => this.meta[type].indexOf(cardId) > -1);
-	};
-
-	MTG.addMetaType = function(cardId, metaType) {
-		this.meta[metaType].push(cardId);
-	};
-
-	MTG.removeMetaType = function(cardId) {
-		for (let metaType in this.meta) {
-			const cards = this.meta[metaType];
-			const index = cards.indexOf(cardId);
-			if (index !== -1) {
-				cards.splice(index, 1);
-			}
-		}
-	};
-
-	MTG.getMetaAccept = function(metaType) {
-		let classes = [
-			'.deck-card'
-		];
-		for (let type in MTG.meta) {
-			if (type !== metaType) {
-				classes.push('.' + type + '-card');
-			}
-		}
-
-		return classes.join(', ');
 	};
 })(jQuery, window.MTG);

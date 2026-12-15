@@ -1,4 +1,6 @@
 (function($, MTG) {
+	// Counter classes
+
 	class Counter {
 		constructor(defaultCount = 0, counterClass = '') {
 			this.defaultCount = defaultCount;
@@ -88,7 +90,10 @@
 	}
 
 	MTG.Counter = Counter;
+
 	MTG.CounterRepeat = CounterRepeat;
+
+	// Counter elements
 
 	MTG.addCounter = function($card, hidden, defaultCount = 0, counterClass = 'bottom-counter') {
 			const counter = new MTG.Counter(defaultCount, counterClass);
@@ -99,34 +104,33 @@
 		}
 	};
 
+	MTG.createManaCounter = function(landId, landType) {
+		let manaCounter = MTG.getCard(landId);
+		let $manaCounter = MTG.createCard(manaCounter, landType);
+		$manaCounter.removeClass('card').addClass('mana-counter');
+		MTG.addCounter($manaCounter, false, 0, 'top-counter');
+
+		return $manaCounter;
+	};
+
 	MTG.addManaCounters = function() {
 		let $manaCounters = [];
-		for (const { id, name } of this.basicLands) {
+		for (const { id, name } of MTG.basicLands) {
 			if (name === 'wastes') {
-				const $slot = $('#' + this.getBattlefieldSlotId(0, this.columnCount - 2));
-				$slot.append(this.createManaCounter(id, name)).removeClass('slot');
-			} else if (this.deckIds.includes(id)) {
-				$manaCounters.push(this.createManaCounter(id, name));
+				const $slot = $('#' + MTG.getBattlefieldSlotId(0, MTG.columnCount - 2));
+				$slot.append(MTG.createManaCounter(id, name)).removeClass('slot');
+			} else if (MTG.deckIds.includes(id)) {
+				$manaCounters.push(MTG.createManaCounter(id, name));
 			}
 		}
 
-		if ($manaCounters.length <= this.rowCount) {
-			for (let i = 0; i < $manaCounters.length; i++) {
-				let $slot = $('#' + this.getBattlefieldSlotId(i, this.columnCount - 1));
-				let $manaCounter = $manaCounters[i];
+		if ($manaCounters.length <= MTG.rowCount) {
+			for (const [i, $manaCounter] of $manaCounters.entries()) {
+				let $slot = $('#' + MTG.getBattlefieldSlotId(i, MTG.columnCount - 1));
 				$slot.append($manaCounter);
 				$slot.removeClass('slot');
 			}
 		}
-	};
-
-	MTG.createManaCounter = function(landId, landType) {
-		let manaCounter = this.getCard(landId);
-		let $manaCounter = this.createCard(manaCounter, landType);
-		$manaCounter.removeClass('card').addClass('mana-counter');
-		this.addCounter($manaCounter, false, 0, 'top-counter');
-
-		return $manaCounter;
 	};
 
 	MTG.addTreasureCounter = function() {
@@ -134,8 +138,8 @@
 			class: 'treasure-counter',
 			'aria-label': 'Treasure'
 		});
-		this.addCounter($treasure, false);
-		const $slot = $('#' + this.getBattlefieldSlotId(1, this.columnCount - 2));
+		MTG.addCounter($treasure, false);
+		const $slot = $('#' + MTG.getBattlefieldSlotId(1, MTG.columnCount - 2));
 		$slot.append($treasure).removeClass('slot');
 	};
 })(jQuery, window.MTG);
