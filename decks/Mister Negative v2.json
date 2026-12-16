@@ -350,7 +350,9 @@
     "fa9a6083-75ab-41ae-b607-39d21d9a3d3a": "Kaervek, the Punisher",
     "a5690d5f-633c-4a1e-afba-5fd79dcbf20e": "Unspeakable Symbol",
     "925f11c3-fd32-4aa7-a130-6554b81ad3eb": "Necrologia",
-    "814b87fe-2a75-4ff2-8637-7e69e3fb285b": "Marauding Blight-Priest"
+    "814b87fe-2a75-4ff2-8637-7e69e3fb285b": "Marauding Blight-Priest",
+    "d99cd2d0-32b8-4edc-8089-557c48dd4be0": "Deepwood Ghoul",
+    "b48e7e87-3adf-417d-b93b-bf67ad6cbf1d": "Arco-Flagellant"
   },
   "deckIds": [
     "229d6627-1292-4ae1-8849-b0f956fa6540",
@@ -378,7 +380,6 @@
     "afaef788-34d1-460b-b884-9d7ae6ddeb18",
     "c5229c17-b7be-4b05-b683-f2277edc4849",
     "b1544f21-7e98-461b-aed5-e748b0168c52",
-    "fc4c969d-408c-46d1-8dba-fabecc2c30ce",
     "5b5bf1fa-6502-4790-b66b-f0f8504ebc7c",
     "d5b9d250-92f5-40d8-b962-4ae4adb466c8",
     "0214805d-d207-42da-a25f-2a8e1990904e",
@@ -451,7 +452,8 @@
     "07a39452-f9d5-41ba-acbc-fc5e7f698f64",
     "98e698ae-1a69-469c-9cfb-0e3fedeb71d4",
     "eea18c55-8695-4ba1-9b38-3e7638692f5f",
-    "bccb06f1-8839-4104-9ffa-c79a817f8378"
+    "bccb06f1-8839-4104-9ffa-c79a817f8378",
+    "d99cd2d0-32b8-4edc-8089-557c48dd4be0"
   ],
   "tokenIds": [],
   "commandZoneIds": [
@@ -472,7 +474,6 @@
       "01160cb5-6d83-4317-9522-74083b3a83bb",
       "d44a8f89-b9c0-4e8a-9179-baa0c448a3c9",
       "f39fd4bd-3157-42da-9a39-94e094b5f681",
-      "fc4c969d-408c-46d1-8dba-fabecc2c30ce",
       "51b114cd-c174-4d74-a854-07c68b41fc9d",
       "7336a541-3ae9-4ab2-acb8-f574c0a5b3a9",
       "98e698ae-1a69-469c-9cfb-0e3fedeb71d4",
@@ -486,9 +487,10 @@
       "8e7bd5ae-005a-47d8-90bc-69f48cd8793d",
       "8164b1e8-3350-465e-8a17-75f57d326344",
       "07a39452-f9d5-41ba-acbc-fc5e7f698f64",
+      "a5690d5f-633c-4a1e-afba-5fd79dcbf20e",
+      "d99cd2d0-32b8-4edc-8089-557c48dd4be0",
       "c12b5b9a-a46e-4635-8603-62c2ca5ee58e",
-      "b26c3563-d289-4ca3-8736-9d89e191a840",
-      "a5690d5f-633c-4a1e-afba-5fd79dcbf20e"
+      "b26c3563-d289-4ca3-8736-9d89e191a840"
     ],
     "ramp": [
       "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5",
