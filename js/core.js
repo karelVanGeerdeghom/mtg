@@ -3,7 +3,7 @@
 		// Layout
 		columnCount: 18,
 		rowCount: 5,
-		libraryListColumnCount: 4,
+		libraryListColumnCount: 6,
 		cardWidth: 75,
 		cardHeight: 105,
 

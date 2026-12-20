@@ -9,12 +9,18 @@
 
 				break;
 			case MTG.modes.DECK:
-				cardData = MTG.getDeckData().concat(MTG.getTokenData());
+				cardData = [...new Set(MTG.commandZoneIds.concat(MTG.deckIds))]
+					.map(id => MTG.getCard(id))
+					.concat(MTG.getTokenData());
 
 				break;
 		}
 
 		MTG.renderCardTree(MTG.getCardTreeData(cardData));
+
+		if (MTG.mode === MTG.modes.DECK) {
+			MTG.setCardCounts(false);
+		}
 	};
 
 	MTG.getCardTreeManaCost = function(card, cardType = MTG.getCardTypeIncludingLandFaces(card)) {
@@ -223,13 +229,20 @@
 		$('#deck').text('Deck ' + deckCount);
 	};
 
-	MTG.setCardCounts = function() {
+	MTG.setCardCounts = function(highlight = true) {
 		$('#content .card > .card-copy-count').remove();
+		$('#content .card').removeClass('card-in-deck card-commander');
 		for (const [deckId, cardCount] of Object.entries(MTG.getDeckCopyCounts())) {
-			$('#card-' + deckId).append($('<p>', {
-				class: 'card-copy-count',
-				text: cardCount
-			}));
+			const $card = $('#card-' + deckId).toggleClass('card-in-deck', highlight);
+			if (cardCount > 1) {
+				$card.append($('<p>', {
+					class: 'card-copy-count',
+					text: cardCount
+				}));
+			}
+		}
+		for (const commanderId of MTG.commandZoneIds) {
+			$('#card-' + commanderId).toggleClass('card-commander', highlight);
 		}
 	};
 })(jQuery, window.MTG);

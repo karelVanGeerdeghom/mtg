@@ -6,8 +6,8 @@
 	const zoneSelectors = [
 		{ zone: 'graveyard', initial: 'G', title: 'Graveyard', accept: '.hand-card, .battlefield-card, .exile-card' },
 		{ zone: 'exile', initial: 'E', title: 'Exile', accept: '.hand-card, .battlefield-card, .graveyard-card' },
-		{ zone: 'library', initial: 'L', title: 'Library', accept: '.hand-card, .battlefield-card, .graveyard-card, .exile-card' },
-		{ zone: 'tokens', initial: 'T', title: 'Tokens' }
+		{ zone: 'tokens', initial: 'T', title: 'Tokens' },
+		{ zone: 'library', initial: 'L', title: 'Library', accept: '.hand-card, .battlefield-card, .graveyard-card, .exile-card' }
 	];
 
 	const zoneViewIds = {
