@@ -72,7 +72,7 @@ ul {
 	width: 75px;
 }
 
-#view-json {
+#view {
 	position: absolute;
 	top: 0;
 	right: 0;
@@ -158,6 +158,7 @@ ul {
 
 .card.tapped {
 	outline: 5px blue solid;
+	outline-offset: -5px;
 }
 
 .card p {

@@ -10,6 +10,7 @@
 		$('#zone-view').append($('<div>', { id: 'token-box' }));
 		MTG.createZoneSelectors();
 		$('#content').append($('<div>', { id: 'command-zone' }));
+		MTG.makeCommandZoneDroppable();
 		MTG.createLibrary();
 		MTG.createBattlefield();
 		MTG.showPlayZone(MTG.activePlayZone);

@@ -29,8 +29,11 @@
 	// Views
 
 	MTG.switchView = function(mode, render) {
+		if (MTG.mode !== mode) {
+			MTG.oracleShowDeck = false;
+		}
 		MTG.mode = mode;
-		$('#view-json').prop('disabled', mode !== MTG.modes.DECK && mode !== MTG.modes.META);
+		$('#view').prop('disabled', ![MTG.modes.ORACLE, MTG.modes.DECK, MTG.modes.META].includes(mode));
 		MTG.clearView();
 		render.call(MTG);
 		$('#game-menu button').prop('disabled', mode !== MTG.modes.PLAY);

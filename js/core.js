@@ -31,6 +31,9 @@
 			{ id: '05d24b0c-904a-46b6-b42a-96a4d91a0dd4', name: 'wastes' },
 		],
 
+		// View state
+		oracleShowDeck: false,
+
 		// Deck state
 		cardIds: {},
 		commandZoneIds: [],

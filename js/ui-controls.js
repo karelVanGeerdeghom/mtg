@@ -105,16 +105,30 @@
 			MTG.switchView(MTG.modes.STATS, MTG.createDeckStats);
 		});
 
-		$('#view-json').on('click', function() {
+		$('#view').on('click', function() {
 			if (this.disabled) {
 				return;
 			}
 
-			const data = MTG.mode === MTG.modes.DECK
-				? MTG.getDeckJsonData(MTG.getDeckData())
-				: MTG.getMetaJsonData();
-			$('#view-json-text').val(JSON.stringify(data, null, 2));
-			$('#view-json-dialog').dialog('open');
+			switch (MTG.mode) {
+				case MTG.modes.ORACLE:
+					MTG.oracleShowDeck = !MTG.oracleShowDeck;
+					MTG.clearView();
+					MTG.createCardTree();
+					MTG.setCardCounts();
+
+					break;
+				case MTG.modes.DECK:
+					$('#view-json-text').val(MTG.getDeckListLines(MTG.getDeckData()).join('\n'));
+					$('#view-json-dialog').dialog('open');
+
+					break;
+				case MTG.modes.META:
+					$('#view-json-text').val(JSON.stringify(MTG.getMetaJsonData(), null, 2));
+					$('#view-json-dialog').dialog('open');
+
+					break;
+			}
 		});
 	};
 

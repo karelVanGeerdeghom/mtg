@@ -90,6 +90,11 @@
 		return cardType === 'Land' || cardType === 'BasicLand';
 	};
 
+	// Checks the type line, so snow-covered basics count too (unlike the IDs in MTG.basicLands).
+	MTG.isBasicLand = function(card) {
+		return MTG.getCardTypeIncludingLandFaces(card) === 'BasicLand';
+	};
+
 	MTG.compareText = function(a, b) {
 		return a.localeCompare(b, undefined, { sensitivity: 'base' });
 	};

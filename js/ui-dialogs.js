@@ -68,7 +68,7 @@
 	MTG.setupViewJsonDialog = function() {
 		$('#view-json-dialog').dialog({
 			...modalDialogDefaults,
-			title: 'View JSON',
+			title: 'View',
 			width: dialogSize,
 			buttons: {
 				'Select all': () => {

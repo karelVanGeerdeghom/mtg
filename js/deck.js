@@ -6,6 +6,10 @@
 		switch (MTG.mode) {
 			case MTG.modes.ORACLE:
 				cardData = MTG.getOracleData();
+				if (!MTG.oracleShowDeck) {
+					const deckCardIds = new Set(MTG.deckIds.concat(MTG.commandZoneIds));
+					cardData = cardData.filter(card => !deckCardIds.has(card.oracle_id) || MTG.isBasicLand(card));
+				}
 
 				break;
 			case MTG.modes.DECK:
@@ -98,7 +102,7 @@
 	MTG.createCardCompare = function() {
 		const basicLandIds = new Set(MTG.deckIds.concat(MTG.compareIds).filter(id => {
 			const card = MTG.findOracleCard(id);
-			return card && MTG.getCardTypeIncludingLandFaces(card) === 'BasicLand';
+			return card && MTG.isBasicLand(card);
 		}));
 		const deckIds = MTG.deckIds.filter(id => !basicLandIds.has(id));
 		const compareIds = MTG.compareIds.filter(id => !basicLandIds.has(id));
@@ -153,17 +157,18 @@
 
 	// Deck data
 
-	MTG.getDeckJsonData = function(deckData) {
-		const landNames = [];
-		const nonLandNames = [];
-		const allNames = [];
+	MTG.getDeckListLines = function(deckData) {
+		const counts = new Map();
+		const names = new Map();
 		for (const card of deckData) {
-			allNames.push(card.name);
-			const type = MTG.getCardTypeIncludingLandFaces(card);
-			(MTG.isLandType(type) ? landNames : nonLandNames).push(card.name);
+			counts.set(card.oracle_id, (counts.get(card.oracle_id) ?? 0) + 1);
+			names.set(card.oracle_id, card.name);
 		}
 
-		return [landNames.sort(MTG.compareText), nonLandNames.sort(MTG.compareText), allNames.sort(MTG.compareText)];
+		return [...counts.keys()]
+			.map(id => ({ name: names.get(id), count: counts.get(id) }))
+			.sort((a, b) => MTG.compareText(a.name, b.name))
+			.map(({ name, count }) => count > 1 ? `${name} x${count}` : name);
 	};
 
 	MTG.getCommandZoneOptions = function() {

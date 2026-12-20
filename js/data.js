@@ -38,12 +38,12 @@
 	};
 
 	MTG.rebuildCardData = function() {
-		$('#data-menu button, #compare-menu button, #build-menu button:not(#view-json)').attr('disabled', true);
+		$('#data-menu button, #compare-menu button, #build-menu button:not(#view)').attr('disabled', true);
 
 		MTG.setCardData(MTG.collectCardData());
 		MTG.resetPreview();
 
-		$('#data-menu button, #compare-menu button, #build-menu button:not(#view-json)').attr('disabled', false);
+		$('#data-menu button, #compare-menu button, #build-menu button:not(#view)').attr('disabled', false);
 	};
 
 	// Import
@@ -134,7 +134,7 @@
 			MTG.validateUniqueCardIds(ids, `meta.${type}`);
 			meta[type] = ids.filter(id => {
 				const card = MTG.findOracleCard(id);
-				return !card || MTG.getCardTypeIncludingLandFaces(card) !== 'BasicLand';
+				return !card || !MTG.isBasicLand(card);
 			});
 		}
 

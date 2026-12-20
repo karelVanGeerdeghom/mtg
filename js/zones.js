@@ -6,7 +6,7 @@
 	const zoneSelectors = [
 		{ zone: 'graveyard', initial: 'G', title: 'Graveyard', accept: '.hand-card, .battlefield-card, .exile-card' },
 		{ zone: 'exile', initial: 'E', title: 'Exile', accept: '.hand-card, .battlefield-card, .graveyard-card' },
-		{ zone: 'tokens', initial: 'T', title: 'Tokens' },
+		{ zone: 'tokens', initial: 'T', title: 'Tokens', accept: $card => isPlayedCardOf($card, MTG.tokenIds), destroy: true },
 		{ zone: 'library', initial: 'L', title: 'Library', accept: '.hand-card, .battlefield-card, .graveyard-card, .exile-card' }
 	];
 
@@ -15,6 +15,12 @@
 		exile: 'exile',
 		tokens: 'token-box'
 	};
+
+	// Cards that are in play (not the source boxes) and whose id is in the given list
+	function isPlayedCardOf($card, cardIds) {
+		return $card.is('.card:not(.token-card, .command-zone-card, .library-card)')
+			&& cardIds.includes($card.data('card').oracle_id);
+	}
 
 	// Zone creation
 
@@ -49,13 +55,25 @@
 					tolerance: 'pointer',
 					hoverClass: 'zone-selector-hover',
 					drop: (event, ui) => {
-						MTG.moveCardToZone(ui.draggable, selector.zone);
+						if (selector.destroy) {
+							MTG.removeCardFromPlay(ui.draggable);
+						} else {
+							MTG.moveCardToZone(ui.draggable, selector.zone);
+						}
 					}
 				});
 			}
 
 			$selectors.append($selector);
 		}
+	};
+
+	MTG.makeCommandZoneDroppable = function() {
+		$('#command-zone').droppable({
+			accept: $card => isPlayedCardOf($card, MTG.commandZoneIds),
+			tolerance: 'pointer',
+			drop: (event, ui) => MTG.removeCardFromPlay(ui.draggable)
+		});
 	};
 
 	// Zone helpers
