@@ -34,6 +34,7 @@
 					let cardId = $card.data('card').oracle_id;
 
 					MTG.removeFromSortablePlayZone($card);
+					MTG.removeLibraryTopCard($card);
 
 					if ($card.hasClass('token-card')) {
 						MTG.refreshTokenBox();

@@ -90,7 +90,7 @@
 
 		libraryCards.sort(MTG.compareByName);
 
-		for (const card of libraryCards) {
+		for (const card of libraryCards.filter(card => !MTG.isBasicLand(card))) {
 			let $li = $('<li>', {
 				class: 'list-card',
 				text: card.name.split(' // ').shift(),
@@ -103,5 +103,23 @@
 		}
 
 		$libraryList.css('height', Math.ceil(MTG.zoneIds.library.length / (MTG.columnCount - MTG.libraryListColumnCount)) * MTG.cardHeight);
+
+		MTG.refreshLibraryTop();
+	};
+
+	MTG.refreshLibraryTop = function() {
+		$('.library-top-card').remove();
+		$('.library-eye').toggleClass('active', MTG.libraryTopVisible);
+
+		const topId = MTG.zoneIds.library[0];
+		const showTop = MTG.libraryTopVisible && topId !== undefined;
+		$('.library-selector p').toggle(!showTop);
+		if (!showTop) {
+			return;
+		}
+
+		const $card = MTG.createCard(MTG.getCard(topId), 'library-top-' + topId);
+		$card.addClass('library-top-card').draggable({ revert: 'invalid', zIndex: 50 });
+		$('.library-selector').prepend($card);
 	};
 })(jQuery, window.MTG);

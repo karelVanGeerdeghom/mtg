@@ -3,10 +3,10 @@
 
 	MTG.createCardPlay = function() {
 		MTG.createLibraryBrowser();
-		MTG.createSortablePlayZone('hand', '.graveyard-card, .exile-card, .battlefield-card');
+		MTG.createSortablePlayZone('hand', '.graveyard-card, .exile-card, .battlefield-card, .library-top-card');
 		$('#content').append($('<div>', { id: 'zone-view' }));
-		MTG.createSortablePlayZone('graveyard', '.hand-card, .battlefield-card', '#zone-view');
-		MTG.createSortablePlayZone('exile', '.hand-card, .battlefield-card', '#zone-view');
+		MTG.createSortablePlayZone('graveyard', '.hand-card, .battlefield-card, .library-top-card', '#zone-view');
+		MTG.createSortablePlayZone('exile', '.hand-card, .battlefield-card, .library-top-card', '#zone-view');
 		$('#zone-view').append($('<div>', { id: 'token-box' }));
 		MTG.createZoneSelectors();
 		$('#content').append($('<div>', { id: 'command-zone' }));
@@ -40,6 +40,7 @@
 		MTG.zoneIds.graveyard = [];
 		MTG.zoneIds.exile = [];
 		MTG.turn = 1;
+		MTG.libraryTopVisible = false;
 	};
 
 	MTG.clearPlayBoard = function() {

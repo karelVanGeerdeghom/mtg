@@ -113,6 +113,7 @@
 			switch (MTG.mode) {
 				case MTG.modes.ORACLE:
 					MTG.oracleShowDeck = !MTG.oracleShowDeck;
+					$(this).toggleClass('active', MTG.oracleShowDeck);
 					MTG.clearView();
 					MTG.createCardTree();
 					MTG.setCardCounts();
@@ -203,7 +204,15 @@
 			});
 		});
 
-		$(document).on('click', '.zone-selector', function() {
+		$(document).on('click', '.library-eye', function() {
+			MTG.libraryTopVisible = !MTG.libraryTopVisible;
+			MTG.refreshLibraryTop();
+		});
+
+		$(document).on('click', '.zone-selector', function(event) {
+			if ($(event.target).closest('.card, .library-eye').length) {
+				return;
+			}
 			const zone = $(this).data('zone');
 			if (zone === 'library') {
 				$('#library-dialog').dialog('open');

@@ -4,8 +4,8 @@
 	const sortablePlayZones = ['hand', 'graveyard', 'exile'];
 
 	const zoneSelectors = [
-		{ zone: 'graveyard', initial: 'G', title: 'Graveyard', accept: '.hand-card, .battlefield-card, .exile-card' },
-		{ zone: 'exile', initial: 'E', title: 'Exile', accept: '.hand-card, .battlefield-card, .graveyard-card' },
+		{ zone: 'graveyard', initial: 'G', title: 'Graveyard', accept: '.hand-card, 		.battlefield-card, .exile-card, .library-top-card' },
+		{ zone: 'exile', initial: 'E', title: 'Exile', accept: '.hand-card, .battlefield-card, .graveyard-card, .library-top-card' },
 		{ zone: 'tokens', initial: 'T', title: 'Tokens', accept: $card => isPlayedCardOf($card, MTG.tokenIds), destroy: true },
 		{ zone: 'library', initial: 'L', title: 'Library', accept: '.hand-card, .battlefield-card, .graveyard-card, .exile-card' }
 	];
@@ -18,7 +18,7 @@
 
 	// Cards that are in play (not the source boxes) and whose id is in the given list
 	function isPlayedCardOf($card, cardIds) {
-		return $card.is('.card:not(.token-card, .command-zone-card, .library-card)')
+		return $card.is('.card:not(.token-card, .command-zone-card, .library-card, .library-top-card)')
 			&& cardIds.includes($card.data('card').oracle_id);
 	}
 
@@ -47,7 +47,15 @@
 				class: 'zone-selector',
 				title: selector.title,
 				data: { zone: selector.zone }
-			}).append($('<p>', { text: selector.initial }));
+			});
+
+			if (selector.initial) {
+				$selector.append($('<p>', { text: selector.initial }));
+			}
+
+			if (selector.zone === 'library') {
+				$selector.addClass('library-selector').append($('<button>', { class: 'library-eye', title: 'Show top card' }));
+			}
 
 			if (selector.accept) {
 				$selector.droppable({
@@ -106,11 +114,19 @@
 	MTG.moveCardToZone = function($card, zone) {
 		MTG.zoneIds[zone].push($card.data('card').oracle_id);
 		MTG.removeFromSortablePlayZone($card);
+		MTG.removeLibraryTopCard($card);
 		$card.remove();
 		if (zone === 'library') {
 			MTG.refreshLibrary();
 		} else {
 			MTG.refreshSortablePlayZone(zone);
+		}
+	};
+
+	MTG.removeLibraryTopCard = function($card) {
+		if ($card.hasClass('library-top-card')) {
+			MTG.zoneIds.library.shift();
+			MTG.refreshLibrary();
 		}
 	};
 

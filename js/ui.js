@@ -31,6 +31,7 @@
 	MTG.switchView = function(mode, render) {
 		if (MTG.mode !== mode) {
 			MTG.oracleShowDeck = false;
+			$('#view').removeClass('active');
 		}
 		MTG.mode = mode;
 		$('#view').prop('disabled', ![MTG.modes.ORACLE, MTG.modes.DECK, MTG.modes.META].includes(mode));

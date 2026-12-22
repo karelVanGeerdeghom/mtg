@@ -33,6 +33,7 @@
 
 		// View state
 		oracleShowDeck: false,
+		libraryTopVisible: false,
 
 		// Deck state
 		cardIds: {},
